@@ -19,11 +19,10 @@ ASM_SOURCES = $(X86_SOURCES)
 GL_LIB_DEPS = -lm -lpthread -lexpat -ldl
 GLU_LIB_DEPS = -L$(LIB_DIR) -lGL -lm
 GLUT_LIB_DEPS = -L$(LIB_DIR) -lGLU -lGL -lm
-GLW_LIB_DEPS = -L$(LIB_DIR) -lGL 
 APP_LIB_DEPS = -L$(LIB_DIR) -lglut -lGLU -lGL -lm -lpthread
 
 # Directories
-SRC_DIRS = mesa glx glu glw glut/mini
+SRC_DIRS = mesa glx glu glut/mini
 DRIVER_DIRS = dri
 PROGRAM_DIRS = miniglx
 
