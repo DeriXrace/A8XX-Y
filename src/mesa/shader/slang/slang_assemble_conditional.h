@@ -31,33 +31,19 @@
 extern "C" {
 #endif
 
-int _slang_assemble_logicaland (slang_assembly_file *file, slang_operation *op,
-	slang_assembly_flow_control *flow, slang_assembly_name_space *space,
-	slang_assembly_local_info *info, struct slang_machine_ *, slang_atom_pool *);
+GLboolean _slang_assemble_logicaland (slang_assemble_ctx *, slang_operation *);
 
-int _slang_assemble_logicalor (slang_assembly_file *file, slang_operation *op,
-	slang_assembly_flow_control *flow, slang_assembly_name_space *space,
-	slang_assembly_local_info *info, struct slang_machine_ *, slang_atom_pool *);
+GLboolean _slang_assemble_logicalor (slang_assemble_ctx *, slang_operation *);
 
-int _slang_assemble_select (slang_assembly_file *file, slang_operation *op,
-	slang_assembly_flow_control *flow, slang_assembly_name_space *space,
-	slang_assembly_local_info *info, struct slang_machine_ *, slang_atom_pool *);
+GLboolean _slang_assemble_select (slang_assemble_ctx *, slang_operation *);
 
-int _slang_assemble_for (slang_assembly_file *file, slang_operation *op,
-	slang_assembly_flow_control *flow, slang_assembly_name_space *space,
-	slang_assembly_local_info *info, struct slang_machine_ *, slang_atom_pool *);
+GLboolean _slang_assemble_for (slang_assemble_ctx *, slang_operation *);
 
-int _slang_assemble_do (slang_assembly_file *file, slang_operation *op,
-	slang_assembly_flow_control *flow, slang_assembly_name_space *space,
-	slang_assembly_local_info *info, struct slang_machine_ *, slang_atom_pool *);
+GLboolean _slang_assemble_do (slang_assemble_ctx *, slang_operation *);
 
-int _slang_assemble_while (slang_assembly_file *file, slang_operation *op,
-	slang_assembly_flow_control *flow, slang_assembly_name_space *space,
-	slang_assembly_local_info *info, struct slang_machine_ *, slang_atom_pool *);
+GLboolean _slang_assemble_while (slang_assemble_ctx *, slang_operation *);
 
-int _slang_assemble_if (slang_assembly_file *file, slang_operation *op,
-	slang_assembly_flow_control *flow, slang_assembly_name_space *space,
-	slang_assembly_local_info *info, struct slang_machine_ *, slang_atom_pool *);
+GLboolean _slang_assemble_if (slang_assemble_ctx *, slang_operation *);
 
 #ifdef __cplusplus
 }
