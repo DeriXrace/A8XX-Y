@@ -30,8 +30,11 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 #include "xmlconfig.h"
 
+#include "nouveau_dri.h"
+#include "nouveau_card.h"
+
 typedef struct {
-	u_int32_t card_type;
+	nouveau_card* card;
 	u_int32_t bus_type;
 	u_int32_t agp_mode;
 
