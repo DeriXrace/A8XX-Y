@@ -28,6 +28,9 @@
 #ifndef I915_BATCH_H
 #define I915_BATCH_H
 
+#include "i915_winsys.h"
+#include "i915_debug.h"
+
 #define BATCH_LOCALS
 
 #define BEGIN_BATCH( dwords, relocs ) \
@@ -40,5 +43,11 @@
    i915->winsys->batch_reloc( i915->winsys, buf, flags, delta )
 
 #define ADVANCE_BATCH()
+
+#define FLUSH_BATCH() do { 					\
+/*   i915_dump_batchbuffer( i915, i915->batch_start, BEGIN_BATCH(0, 0) ); */	\
+   i915->winsys->batch_flush( i915->winsys );				\
+   i915->batch_start = BEGIN_BATCH(0, 0);				\
+} while (0)
 
 #endif 
