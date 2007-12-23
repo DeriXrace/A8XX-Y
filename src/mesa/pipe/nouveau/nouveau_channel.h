@@ -27,6 +27,8 @@ struct nouveau_channel {
 	struct nouveau_device *device;
 	int id;
 
+	struct nouveau_pushbuf *pushbuf;
+
 	struct nouveau_grobj *vram;
 	struct nouveau_grobj *gart;
 
