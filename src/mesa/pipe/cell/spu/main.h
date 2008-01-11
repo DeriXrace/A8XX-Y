@@ -34,10 +34,6 @@
 #include "pipe/cell/common.h"
 
 
-#define MAX_WIDTH 1024
-#define MAX_HEIGHT 1024
-
-
 extern volatile struct cell_init_info init;
 
 struct framebuffer {
@@ -56,9 +52,6 @@ struct framebuffer {
 
 extern struct framebuffer fb;
 
-extern uint ctile[TILE_SIZE][TILE_SIZE] ALIGN16_ATTRIB;
-extern ushort ztile[TILE_SIZE][TILE_SIZE] ALIGN16_ATTRIB;
-
 
 /* DMA TAGS */
 
@@ -71,34 +64,6 @@ extern ushort ztile[TILE_SIZE][TILE_SIZE] ALIGN16_ATTRIB;
 #define TAG_WRITE_TILE_Z      15
 
 
-
-#define TILE_STATUS_CLEAR   1
-#define TILE_STATUS_DEFINED 2  /**< defined pixel data */
-#define TILE_STATUS_DIRTY   3  /**< modified, but not put back yet */
-
-extern ubyte tile_status[MAX_HEIGHT/TILE_SIZE][MAX_WIDTH/TILE_SIZE] ALIGN16_ATTRIB;
-extern ubyte tile_status_z[MAX_HEIGHT/TILE_SIZE][MAX_WIDTH/TILE_SIZE] ALIGN16_ATTRIB;
-
-
-void
-wait_on_mask(unsigned tag);
-
-void
-get_tile(const struct framebuffer *fb, uint tx, uint ty, uint *tile,
-          int tag, int zBuf);
-
-void
-put_tile(const struct framebuffer *fb, uint tx, uint ty, const uint *tile,
-         int tag, int zBuf);
-
-void
-clear_tile(uint tile[TILE_SIZE][TILE_SIZE], uint value);
-
-void
-clear_tile_z(ushort tile[TILE_SIZE][TILE_SIZE], uint value);
-
-
-
 /** The standard assert macro doesn't seem to work on SPUs */
 #define ASSERT(x) \
    if (!(x)) { \
@@ -106,6 +71,10 @@ clear_tile_z(ushort tile[TILE_SIZE][TILE_SIZE], uint value);
               init.id, __FILE__, __LINE__, __FUNCTION__, #x); \
       exit(1); \
    }
+
+
+void
+wait_on_mask(unsigned tag);
 
 
 #endif /* MAIN_H */
