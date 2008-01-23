@@ -52,6 +52,9 @@ draw_compute_vertex_size(struct vertex_info *vinfo)
       switch (vinfo->format[i]) {
       case FORMAT_OMIT:
          break;
+      case FORMAT_HEADER:
+         vinfo->size += sizeof(struct vertex_header) / 4;
+         break;
       case FORMAT_4UB:
          /* fall-through */
       case FORMAT_1F_PSIZE:
