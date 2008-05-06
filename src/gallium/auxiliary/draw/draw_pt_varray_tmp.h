@@ -92,9 +92,8 @@ static void FUNC(struct draw_pt_front_end *frontend,
                      i + 0, i + 1, i + 2);
          }
          i = end;
-         varray->fetch_count = end;
-         varray_flush_linear(varray);
-         varray->fetch_start += end;
+         fetch_init(varray, end);
+         varray_flush(varray);
       }
       break;
 
