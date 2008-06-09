@@ -66,20 +66,10 @@ extern void GLAPIENTRY
 _mesa_ResizeBuffersMESA( void );
 
 extern void GLAPIENTRY
-_mesa_Scissor( GLint x, GLint y, GLsizei width, GLsizei height );
-
-extern void GLAPIENTRY
 _mesa_SampleCoverageARB(GLclampf value, GLboolean invert);
 
 extern void 
-_mesa_init_scissor(GLcontext *ctx);
-
-extern void 
 _mesa_init_multisample(GLcontext *ctx);
-
-extern void
-_mesa_set_scissor(GLcontext *ctx, 
-                  GLint x, GLint y, GLsizei width, GLsizei height);
 
 extern void _mesa_resizebuffers( GLcontext *ctx );
 
