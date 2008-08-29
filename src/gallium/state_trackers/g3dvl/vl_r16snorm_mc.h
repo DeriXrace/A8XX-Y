@@ -1,5 +1,5 @@
-#ifndef vl_mc_h
-#define vl_mc_h
+#ifndef vl_r16snorm_mc_h
+#define vl_r16snorm_mc_h
 
 #include "vl_types.h"
 
