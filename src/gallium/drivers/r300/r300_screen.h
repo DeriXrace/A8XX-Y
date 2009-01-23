@@ -28,6 +28,7 @@
 #include "util/u_memory.h"
 
 #include "r300_chipset.h"
+#include "r300_texture.h"
 #include "r300_winsys.h"
 
 struct r300_screen {
