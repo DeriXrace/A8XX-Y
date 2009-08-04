@@ -61,4 +61,14 @@ lp_build_const_aos(union lp_type type,
                    const unsigned char *swizzle);
 
 
+LLVMValueRef
+lp_build_const_shift(union lp_type type,
+                     int c);
+
+
+LLVMValueRef
+lp_build_const_mask_aos(union lp_type type,
+                        boolean cond[4]);
+
+
 #endif /* !LP_BLD_CONST_H */
