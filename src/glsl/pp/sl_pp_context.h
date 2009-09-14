@@ -28,6 +28,7 @@
 #ifndef SL_PP_CONTEXT_H
 #define SL_PP_CONTEXT_H
 
+#include "sl_pp_dict.h"
 #include "sl_pp_macro.h"
 
 
@@ -39,6 +40,7 @@ struct sl_pp_context {
    char *cstr_pool;
    unsigned int cstr_pool_max;
    unsigned int cstr_pool_len;
+   struct sl_pp_dict dict;
 
    struct sl_pp_macro *macro;
    struct sl_pp_macro **macro_tail;
@@ -53,7 +55,7 @@ struct sl_pp_context {
    unsigned int file;
 };
 
-void
+int
 sl_pp_context_init(struct sl_pp_context *context);
 
 void
