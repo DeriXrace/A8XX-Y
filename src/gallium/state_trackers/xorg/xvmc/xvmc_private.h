@@ -55,4 +55,12 @@ typedef struct
 	XvMCContext *context;
 } XvMCSurfacePrivate;
 
+typedef struct
+{
+	struct pipe_surface *sfc;
+	/* Some XvMC functions take a subpicture but not a context,
+	   so we keep track of which context each subpicture belongs to. */
+	XvMCContext *context;
+} XvMCSubPicturePrivate;
+
 #endif /* xvmc_private_h */
