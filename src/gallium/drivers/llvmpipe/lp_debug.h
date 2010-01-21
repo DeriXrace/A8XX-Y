@@ -47,6 +47,7 @@ st_print_current(void);
 #define DEBUG_JIT       0x100
 #define DEBUG_SHOW_TILES    0x200
 #define DEBUG_SHOW_SUBTILES 0x400
+#define DEBUG_COUNTERS      0x800
 
 
 #ifdef DEBUG
