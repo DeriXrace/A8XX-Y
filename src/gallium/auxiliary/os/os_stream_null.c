@@ -27,7 +27,7 @@
 
 /**
  * @file
- * Stream implementation for the Windows Display driver.
+ * Null stream implementation.
  */
 
 #include "os_memory.h"
