@@ -37,8 +37,6 @@
 
 #include "pipe/p_compiler.h"
 
-#include "state_tracker/dri1_api.h"
-
 struct dri_screen
 {
    /* dri */
@@ -69,11 +67,10 @@ dri_screen(__DRIscreen * sPriv)
    return (struct dri_screen *)sPriv->private;
 }
 
-/***********************************************************************
- * dri_screen.c
- */
+extern const uint __driNConfigOptions;
 
-extern struct dri1_api *__dri1_api_hooks;
+const __DRIconfig **
+dri_fill_in_modes(struct dri_screen *screen, unsigned pixel_bits);
 
 #endif
 
