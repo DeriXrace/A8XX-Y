@@ -22,7 +22,11 @@
 
 AUTOMAKE_OPTIONS = foreign
 
+SUBDIRS = glcpp
+
 bin_PROGRAMS = glsl
+
+glsl_LDADD = ./glcpp/libglcpp.la
 glsl_LDFLAGS = @LDFLAGS@ $(talloc_LIBS)
 glsl_SOURCES = \
 	main.cpp \
