@@ -32,7 +32,7 @@ SUBDIRS := \
 	auxiliary
 
 # swrast
-SUBDIRS += winsys/sw/android
+SUBDIRS += winsys/sw/android drivers/softpipe
 
 mkfiles := $(patsubst %,$(GALLIUM_TOP)/%/Android.mk,$(SUBDIRS))
 include $(mkfiles)
