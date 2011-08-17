@@ -31,5 +31,8 @@ SUBDIRS := \
 	state_trackers/egl \
 	auxiliary
 
+# swrast
+SUBDIRS += winsys/sw/android
+
 mkfiles := $(patsubst %,$(GALLIUM_TOP)/%/Android.mk,$(SUBDIRS))
 include $(mkfiles)
