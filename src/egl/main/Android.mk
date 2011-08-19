@@ -54,6 +54,9 @@ LOCAL_CFLAGS := \
 	-D_EGL_DRIVER_SEARCH_DIR=\"/system/lib/egl\" \
 	-D_EGL_OS_UNIX=1
 
+ifeq ($(strip $(MESA_BUILD_CLASSIC)),true)
+LOCAL_CFLAGS += -D_EGL_BUILT_IN_DRIVER_DRI2
+endif
 ifeq ($(strip $(MESA_BUILD_GALLIUM)),true)
 LOCAL_CFLAGS += -D_EGL_BUILT_IN_DRIVER_GALLIUM
 endif
