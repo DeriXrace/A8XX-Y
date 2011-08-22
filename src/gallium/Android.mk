@@ -39,6 +39,16 @@ ifneq ($(filter i915g, $(MESA_GPU_DRIVERS)),)
 SUBDIRS += winsys/i915/drm drivers/i915
 endif
 
+# nouveau
+ifneq ($(filter nouveau, $(MESA_GPU_DRIVERS)),)
+SUBDIRS += \
+	winsys/nouveau/drm \
+	drivers/nouveau \
+	drivers/nvfx \
+	drivers/nv50 \
+	drivers/nvc0
+endif
+
 # r300g/r600g
 ifneq ($(filter r300g r600g, $(MESA_GPU_DRIVERS)),)
 SUBDIRS += winsys/radeon/drm
