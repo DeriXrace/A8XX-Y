@@ -40,5 +40,10 @@ SUBDIRS += winsys/radeon/drm
 SUBDIRS += winsys/r600/drm drivers/r600
 endif
 
+# vmwgfx
+ifneq ($(filter vmwgfx, $(MESA_GPU_DRIVERS)),)
+SUBDIRS += winsys/svga/drm drivers/svga
+endif
+
 mkfiles := $(patsubst %,$(GALLIUM_TOP)/%/Android.mk,$(SUBDIRS))
 include $(mkfiles)
