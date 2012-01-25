@@ -47,23 +47,16 @@ if HAVE_I965_DRI
 dri_LTLIBRARIES = i965_dri.la
 endif
 
-# These should be an ltlibrary that's built once.  Let's fix that once
-# the other drivers are converted to automake.
-COMMON_FILES = \
-	../common/utils.c \
-	../common/dri_util.c \
-	../common/xmlconfig.c
-
 i965_dri_la_SOURCES = \
 	$(i965_C_FILES) \
-	$(i965_CXX_FILES) \
-	$(COMMON_FILES)
+	$(i965_CXX_FILES)
 
 i965_dri_la_LDFLAGS = -module -avoid-version -shared
 i965_dri_la_LIBADD = \
 	$(DRI_LIB_DEPS) \
 	$(DRICORE_LIB_DEPS) \
-	$(INTEL_LIBS)
+	$(INTEL_LIBS) \
+	../common/libdricommon.la
 
 # Test build to make sure that we didn't leave any undefined symbols in the
 # driver.
