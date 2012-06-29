@@ -57,7 +57,7 @@ GL_PATCH = 0
 
 libGL_la_LIBADD = \
 	$(top_builddir)/src/mesa/libmesa.la \
-	$(top_builddir)/src/mapi/glapi/libglapi.a
+	$(top_builddir)/src/mapi/glapi/libglapi.la
 libGL_la_LDFLAGS = \
 	-version-number $(GL_MAJOR):$(GL_MINOR):$(GL_PATCH) \
 	$(GL_LIB_DEPS)
