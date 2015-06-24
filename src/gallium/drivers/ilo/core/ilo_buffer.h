@@ -28,17 +28,12 @@
 #ifndef ILO_BUFFER_H
 #define ILO_BUFFER_H
 
-#include "intel_winsys.h"
-
 #include "ilo_core.h"
 #include "ilo_debug.h"
 #include "ilo_dev.h"
 
 struct ilo_buffer {
    unsigned bo_size;
-
-   /* managed by users */
-   struct intel_bo *bo;
 };
 
 static inline void
