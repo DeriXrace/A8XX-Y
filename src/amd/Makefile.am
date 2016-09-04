@@ -21,4 +21,7 @@
 
 include Makefile.sources
 
+noinst_LTLIBRARIES =
+
 EXTRA_DIST = $(COMMON_HEADER_FILES)
+include Makefile.addrlib.am
