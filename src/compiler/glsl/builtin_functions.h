@@ -43,4 +43,11 @@ _mesa_get_main_function_signature(glsl_symbol_table *symbols);
 extern void
 _mesa_glsl_release_builtin_functions(void);
 
+namespace generate_ir {
+
+ir_function_signature *
+umul64(void *mem_ctx, builtin_available_predicate avail);
+
+}
+
 #endif /* BULITIN_FUNCTIONS_H */
