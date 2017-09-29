@@ -58,4 +58,4 @@ if with_gbm
   subdir('gbm')
 endif
 # TODO: egl
-# TODO: gallium
+subdir('gallium')
