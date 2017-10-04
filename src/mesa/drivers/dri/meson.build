@@ -22,6 +22,9 @@ subdir('common')
 
 dri_drivers = []
 dri_link = []
+if with_dri_swrast
+  subdir('swrast')
+endif
 if with_dri_i965
   subdir('i965')
 endif
