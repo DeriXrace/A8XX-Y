@@ -30,16 +30,17 @@ subdir('drivers/trace')
 subdir('drivers/rbug')
 subdir('drivers/radeon')
 subdir('drivers/radeonsi')
+subdir('drivers/nouveau')
 subdir('winsys/sw/null')
 subdir('winsys/sw/dri')
 subdir('winsys/sw/kms-dri')
 subdir('winsys/sw/wrapper')
 subdir('winsys/radeon/drm')
 subdir('winsys/amdgpu/drm')
+subdir('winsys/nouveau/drm')
 subdir('state_trackers/dri')
 # TODO: freedreno
 # TODO: i915
-# TODO: nouveau
 # TODO: SVGA
 # TODO: r300
 # TODO: r600
