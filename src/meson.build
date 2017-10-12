@@ -49,8 +49,10 @@ subdir('compiler')
 subdir('egl/wayland/wayland-drm')
 subdir('vulkan')
 subdir('amd')
+if with_gallium_vc4
+  subdir('broadcom')
+endif
 subdir('intel')
-# TODO: vc4
 subdir('mesa')
 subdir('loader')
 subdir('glx')
