@@ -21,7 +21,7 @@
  * IN THE SOFTWARE.
  */
 
-#include "wsi_common.h"
+#include "wsi_common_private.h"
 
 void
 wsi_device_init(struct wsi_device *wsi,
@@ -29,4 +29,25 @@ wsi_device_init(struct wsi_device *wsi,
                 WSI_FN_GetPhysicalDeviceProcAddr proc_addr)
 {
    memset(wsi, 0, sizeof(*wsi));
+}
+
+VkResult
+wsi_swapchain_init(const struct wsi_device *wsi,
+                   struct wsi_swapchain *chain,
+                   VkDevice device,
+                   const VkSwapchainCreateInfoKHR* pCreateInfo,
+                   const VkAllocationCallbacks *pAllocator)
+{
+   memset(chain, 0, sizeof(*chain));
+
+   chain->wsi = wsi;
+   chain->device = device;
+   chain->alloc = *pAllocator;
+
+   return VK_SUCCESS;
+}
+
+void
+wsi_swapchain_finish(struct wsi_swapchain *chain)
+{
 }
