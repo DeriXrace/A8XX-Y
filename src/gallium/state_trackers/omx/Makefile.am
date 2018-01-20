@@ -23,6 +23,7 @@
 include Makefile.sources
 include $(top_srcdir)/src/gallium/Automake.inc
 
+if HAVE_ST_OMX_BELLAGIO
 SUBDIRS = bellagio
 
 AM_CFLAGS = \
@@ -31,6 +32,18 @@ AM_CFLAGS = \
 	$(VL_CFLAGS) \
 	$(XCB_DRI3_CFLAGS) \
 	$(OMX_BELLAGIO_CFLAGS)
+else
+SUBDIRS = tizonia
+
+AM_CFLAGS = \
+	$(GALLIUM_CFLAGS) \
+	$(VISIBILITY_CFLAGS) \
+	$(VL_CFLAGS) \
+	$(XCB_DRI3_CFLAGS) \
+	$(OMX_TIZONIA_CFLAGS) \
+	$(OMX_TIZILHEADERS_CFLAGS) \
+	$(OMX_TIZPLATFORM_CFLAGS)
+endif
 
 noinst_LTLIBRARIES = libomxtracker_common.la
 
