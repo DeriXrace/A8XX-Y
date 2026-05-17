@@ -940,12 +940,72 @@ tu6_emit_mrt(struct tu_cmd_buffer *cmd,
    crb.add(GRAS_CL_ARRAY_SIZE(CHIP, layers - 1));
 }
 
+/* Compute the per-MRT used mask + depth/stencil-used flags for the current
+ * subpass+pass. Used by A8XX tu6_emit_bin_size to skip GMEM reservation for
+ * unbound color/depth/stencil attachments.
+ */
+static inline void
+tu_subpass_attachment_used_mask(const struct tu_subpass *subpass,
+                                const struct tu_render_pass *pass,
+                                uint8_t *out_color_mask,
+                                bool *out_depth_used,
+                                bool *out_stencil_used)
+{
+   uint8_t color_mask = 0;
+   for (uint32_t i = 0; i < subpass->color_count && i < 8; i++) {
+      if (subpass->color_attachments[i].attachment != VK_ATTACHMENT_UNUSED)
+         color_mask |= 1u << i;
+   }
+
+   uint32_t ds_idx = subpass->depth_stencil_attachment.attachment;
+   bool has_ds = (ds_idx != VK_ATTACHMENT_UNUSED);
+   /* depth_used / stencil_used are tracked per-aspect only for dynamic
+    * rendering; for normal render passes both are implied by the DS slot
+    * being present and the attachment having a non-zero cpp.
+    */
+   bool depth_used = has_ds && subpass->depth_used;
+   bool stencil_used = has_ds && subpass->stencil_used;
+
+   if (has_ds && !subpass->depth_used && !subpass->stencil_used) {
+      /* Static render pass path: depth/stencil_used flags aren't set, so
+       * fall back to the DS attachment's cpp/format.
+       */
+      depth_used = pass->attachments[ds_idx].cpp != 0;
+      stencil_used = depth_used;
+   }
+
+   *out_color_mask = color_mask;
+   *out_depth_used = depth_used;
+   *out_stencil_used = stencil_used;
+}
+
 struct tu_bin_size_params {
    enum a6xx_render_mode render_mode;
    bool force_lrz_write_dis;
    enum a6xx_buffers_location buffers_location;
    enum a6xx_lrz_feedback_mask lrz_feedback_zmode_mask;
    bool force_lrz_dis;
+   /* gen8 GMEM dimension gating (A8XX only).
+    *
+    * If has_attachment_mask is false the MRT/depth/stencil GMEM dimension
+    * registers are programmed with the full bin size for every slot, which
+    * matches pre-A8XX behaviour and is safe for sysmem paths (bin_w/h are 0
+    * there anyway).
+    *
+    * When the caller knows which color/depth/stencil slots are actually
+    * bound (binning + gmem render-pass tile begin), it sets
+    * has_attachment_mask = true and fills the remaining fields. Slots that
+    * are not used get a 0x0 dimension which frees the GMEM area the HW
+    * would otherwise reserve for non-existent attachments. The net effect
+    * is a larger effective bin size and fewer tiles per render pass on
+    * A810/A829/A830/A840/X2-85.
+    *
+    * On A6XX/A7XX and any sysmem path this struct member is unused.
+    */
+   bool has_attachment_mask;
+   uint8_t color_used_mask; /* bit i set => MRT[i] is bound */
+   bool depth_used;
+   bool stencil_used;
 };
 
 template <chip CHIP>
@@ -980,21 +1040,28 @@ tu6_emit_bin_size(struct tu_cs *cs,
       crb.add(SP_BIN_SIZE(CHIP, .binw = bin_w, .binh = bin_h));
 
       for (int i = 0; i < 8; i++) {
-         // gen8 TODO: 0x0 if !cbuf_cpp[i]
+         /* gen8: a slot that is not bound gets a 0x0 GMEM dimension so the
+          * tiler stops reserving GMEM for an attachment that does not exist.
+          * Falls back to the full bin size when the caller did not provide
+          * a mask (sysmem path, A6XX TODO callers).
+          */
+         bool used = !p.has_attachment_mask || (p.color_used_mask & (1u << i));
          crb.add(RB_MRT_GMEM_DIMENSION_REG(CHIP, i,
-            .width = bin_w,
-            .height = bin_h,
+            .width = used ? bin_w : 0,
+            .height = used ? bin_h : 0,
          ));
       }
-      // gen8 TODO: 0x0 if !zsbuf_cpp[0]
+      bool depth_used =
+         !p.has_attachment_mask || p.depth_used;
       crb.add(RB_DEPTH_GMEM_DIMENSION(CHIP,
-         .width = bin_w,
-         .height = bin_h,
+         .width = depth_used ? bin_w : 0,
+         .height = depth_used ? bin_h : 0,
       ));
-      // gen8 TODO: 0x0 if !(zsbuf_cpp[0] || zsbuf_cpp[1])
+      bool stencil_used =
+         !p.has_attachment_mask || p.depth_used || p.stencil_used;
       crb.add(RB_STENCIL_GMEM_DIMENSION(CHIP,
-         .width = bin_w,
-         .height = bin_h,
+         .width = stencil_used ? bin_w : 0,
+         .height = stencil_used ? bin_h : 0,
       ));
    }
 
@@ -1509,7 +1576,19 @@ tu6_emit_bin_size_gmem(struct tu_cmd_buffer *cmd,
 {
    struct tu_physical_device *phys_dev = cmd->device->physical_device;
    const struct tu_tiling_config *tiling = cmd->state.tiling;
+   const struct tu_render_pass *pass = cmd->state.pass;
    bool hw_binning = use_hw_binning(cmd);
+
+   uint8_t color_used_mask = 0;
+   bool depth_used = false, stencil_used = false;
+   bool has_attachment_mask =
+      (buffers_location == BUFFERS_IN_GMEM) &&
+      cmd->state.subpass != NULL && pass != NULL;
+   if (has_attachment_mask) {
+      tu_subpass_attachment_used_mask(cmd->state.subpass, pass,
+                                      &color_used_mask, &depth_used,
+                                      &stencil_used);
+   }
 
    tu6_emit_bin_size<CHIP>(
       cs, buffers_location == BUFFERS_IN_GMEM ?
@@ -1526,6 +1605,10 @@ tu6_emit_bin_size_gmem(struct tu_cmd_buffer *cmd,
                   LRZ_FEEDBACK_EARLY_Z_LATE_Z)
                : LRZ_FEEDBACK_NONE,
          .force_lrz_dis = CHIP >= A7XX && disable_lrz,
+         .has_attachment_mask = has_attachment_mask,
+         .color_used_mask = color_used_mask,
+         .depth_used = depth_used,
+         .stencil_used = stencil_used,
       });
 
 }
@@ -3564,6 +3647,12 @@ tu6_tile_render_begin(struct tu_cmd_buffer *cmd, struct tu_cs *cs,
        if (cmd->usage_flags & VK_COMMAND_BUFFER_USAGE_SIMULTANEOUS_USE_BIT)
          tu_cs_set_writeable(cs, false);
 
+      uint8_t color_used_mask = 0;
+      bool depth_used = false, stencil_used = false;
+      tu_subpass_attachment_used_mask(cmd->state.subpass, pass,
+                                      &color_used_mask, &depth_used,
+                                      &stencil_used);
+
       tu6_emit_bin_size<CHIP>(cs, tiling->tile0.width, tiling->tile0.height,
                               {
                                  .render_mode = BINNING_PASS,
@@ -3571,7 +3660,11 @@ tu6_tile_render_begin(struct tu_cmd_buffer *cmd, struct tu_cs *cs,
                                  .lrz_feedback_zmode_mask =
                                     phys_dev->info->props.has_lrz_feedback
                                        ? LRZ_FEEDBACK_EARLY_Z_LATE_Z
-                                       : LRZ_FEEDBACK_NONE
+                                       : LRZ_FEEDBACK_NONE,
+                                 .has_attachment_mask = true,
+                                 .color_used_mask = color_used_mask,
+                                 .depth_used = depth_used,
+                                 .stencil_used = stencil_used,
                               });
 
       tu6_emit_render_cntl<CHIP>(cmd, cmd->state.subpass, cs, true);
